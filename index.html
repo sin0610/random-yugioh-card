@@ -1,0 +1,47 @@
+
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>遊戯王カードランダム表示</title>
+</head>
+<body>
+<script>
+async function redirectRandomCard() {
+    try {
+        const response = await fetch("./data/cards.json");
+
+        if (!response.ok) {
+            throw new Error("カード一覧を取得できませんでした");
+        }
+
+        const cards = await response.json();
+
+        if (!Array.isArray(cards) || cards.length === 0) {
+            throw new Error("カード一覧が空です");
+        }
+
+        const validCards = cards.filter(card =>
+            card &&
+            typeof card.url === "string" &&
+            card.url.startsWith("https://yugioh-wiki.net/")
+        );
+
+        if (validCards.length === 0) {
+            throw new Error("有効なカードページがありません");
+        }
+
+        const randomIndex = Math.floor(Math.random() * validCards.length);
+
+        window.location.replace(validCards[randomIndex].url);
+
+    } catch (error) {
+        console.error(error);
+    }
+}
+
+redirectRandomCard();
+</script>
+</body>
+</html>
